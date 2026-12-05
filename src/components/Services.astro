@@ -1,0 +1,139 @@
+---
+import { WHATSAPP_URL } from '../data/site';
+import Button from './ui/Button.astro';
+import Icon, { type IconName } from './ui/Icon.astro';
+import Orbs, { type Orb } from './ui/Orbs.astro';
+import SectionHeading from './ui/SectionHeading.astro';
+
+type Tone = 'blue' | 'orange' | 'mint';
+
+const services: { title: string; description: string; icon: IconName; tone: Tone; tag?: string }[] = [
+	{
+		title: 'Páginas web',
+		description: 'Sitios institucionales, landing pages y tiendas online rápidas, modernas y fáciles de administrar.',
+		icon: 'web',
+		tone: 'blue',
+	},
+	{
+		title: 'Automatizaciones con IA',
+		description:
+			'Conectamos tus herramientas y sumamos inteligencia artificial para sacarte de encima las tareas repetitivas.',
+		icon: 'sparkles',
+		tone: 'orange',
+	},
+	{
+		title: 'Chatbots de WhatsApp',
+		description: 'Atención las 24 h: respuestas automáticas, turnos, pedidos y consultas directo desde WhatsApp.',
+		icon: 'whatsapp',
+		tone: 'mint',
+	},
+	{
+		title: 'Aplicaciones móviles',
+		description: 'Apps para Android e iOS pensadas para tus clientes o para organizar el trabajo de tu equipo.',
+		icon: 'mobile',
+		tone: 'blue',
+	},
+	{
+		title: 'Software a medida',
+		description: 'Sistemas de gestión, paneles y herramientas internas que se adaptan a cómo trabaja tu negocio.',
+		icon: 'code',
+		tone: 'orange',
+	},
+	{
+		title: 'Videojuegos',
+		description: '¿Tenés una idea de juego? Contanos y vemos juntos cómo llevarla adelante.',
+		icon: 'gamepad',
+		tone: 'mint',
+		tag: 'Se puede charlar',
+	},
+];
+
+const tones: Record<Tone, { tile: string; number: string; glow: string }> = {
+	blue: { tile: 'bg-brand-600', number: 'text-brand-600', glow: 'bg-brand-50' },
+	orange: { tile: 'bg-accent-500', number: 'text-accent-600', glow: 'bg-accent-50' },
+	mint: { tile: 'bg-mint-500', number: 'text-mint-700', glow: 'bg-mint-50' },
+};
+
+// Soft background glows, positioned on the 1440px Figma frame.
+const glows: Orb[] = [
+	{ x: -160, y: 180, size: 520, color: 'bg-brand-50' },
+	{ x: 1100, y: 420, size: 420, color: 'bg-accent-50' },
+	{ x: 80, y: 760, size: 380, color: 'bg-mint-50' },
+];
+---
+
+<section
+	id="servicios"
+	class="relative isolate z-10 overflow-hidden rounded-[28px] bg-surface px-5 pt-20 pb-24 sm:rounded-section lg:pt-[112px] lg:pb-[140px]"
+	aria-labelledby="servicios-title"
+>
+	<Orbs orbs={glows} orbClass="" />
+
+	<div class="mx-auto flex max-w-[1180px] flex-col gap-12">
+		<SectionHeading
+			id="servicios-title"
+			eyebrow="Servicios"
+			title="Todo lo que podemos construir para vos"
+			description="Desde tu primera página web hasta sistemas que trabajan solos. Elegí por dónde empezar o combiná lo que necesites."
+		/>
+
+		<ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-reveal-group>
+			{
+				services.map((service, i) => {
+					const tone = tones[service.tone];
+					return (
+						<li class="group relative flex flex-col gap-3 overflow-hidden rounded-card border border-line bg-white p-8 shadow-sm transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-md">
+							<span
+								class:list={[
+									'pointer-events-none absolute -top-[90px] -right-[80px] size-[200px] rounded-full transition-transform duration-500 group-hover:scale-110',
+									tone.glow,
+								]}
+								aria-hidden="true"
+							/>
+							<div class="relative flex items-center justify-between pb-3">
+								<div class="flex items-center gap-3">
+									<span class:list={['grid size-12 place-items-center rounded-field text-white', tone.tile]}>
+										<Icon name={service.icon} class="size-6" />
+									</span>
+									<span class:list={['font-mono text-sm leading-[1.5] font-medium', tone.number]} aria-hidden="true">
+										{String(i + 1).padStart(2, '0')}
+									</span>
+								</div>
+								{service.tag && (
+									<span class="rounded-full bg-accent-500 px-3 py-1 text-[13px] leading-none font-semibold text-brand-900">
+										{service.tag}
+									</span>
+								)}
+							</div>
+							<h3 class="relative text-[22px] leading-[1.3] font-semibold tracking-[-0.01em] text-brand-900">
+								{service.title}
+							</h3>
+							<p class="relative text-base leading-[1.7] text-muted">{service.description}</p>
+						</li>
+					);
+				})
+			}
+		</ul>
+
+		<div
+			class="flex flex-col gap-6 rounded-panel bg-brand-600 px-6 py-8 shadow-brand sm:px-12 sm:py-10 lg:flex-row lg:items-center lg:justify-between lg:gap-8"
+			data-reveal
+		>
+			<div class="flex flex-col gap-2">
+				<h3 class="text-2xl leading-[1.2] font-bold tracking-[-0.02em] text-white sm:text-[30px]">
+					¿No sabés bien qué necesitás?
+				</h3>
+				<p class="max-w-[560px] text-base leading-[1.7] text-brand-100">
+					Ante la duda, contanos tu problema y le encontramos la solución juntos. Muchas veces la mejor idea sale de
+					una buena charla.
+				</p>
+			</div>
+			<div class="flex flex-wrap gap-3">
+				<Button href="#contacto">Contanos tu problema</Button>
+				<Button href={WHATSAPP_URL} variant="secondary" target="_blank" rel="noopener noreferrer">
+					Escribinos por WhatsApp
+				</Button>
+			</div>
+		</div>
+	</div>
+</section>

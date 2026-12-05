@@ -1,0 +1,81 @@
+---
+/** Email sent to the visitor to confirm their message arrived. */
+import { EMAIL, INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../data/site';
+import EmailLayout from './EmailLayout.astro';
+import { c, font, s } from './theme';
+
+interface Props {
+	name: string;
+	type: string;
+	message: string;
+}
+
+const { name, type, message } = Astro.props;
+const firstName = name.split(/\s+/)[0];
+
+const nextSteps = [
+	{ title: 'Leemos tu mensaje', text: 'Lo revisamos entre los tres para entender bien qué necesitás.' },
+	{ title: 'Te escribimos', text: 'Te respondemos por email para coordinar una charla.' },
+	{ title: 'Charlamos tu idea', text: 'Vemos juntos qué conviene construir y cómo arrancar.' },
+];
+---
+
+<EmailLayout
+	title="Recibimos tu mensaje"
+	subtitle="Estudio de desarrollo · Chivilcoy"
+	preview={`¡Gracias, ${firstName}! Recibimos tu mensaje y te respondemos a la brevedad.`}
+>
+	<tr>
+		<td style="padding:32px 32px 0;">
+			<span style={s.tag}>Mensaje recibido</span>
+			<h1 style={s.h1}>¡Gracias, {firstName}!</h1>
+			<p style={`${s.p}margin-top:12px;`}>
+				Recibimos tu mensaje sobre <strong style={`color:${c.brand900};`}>{type}</strong> y te vamos a responder a la brevedad.
+			</p>
+		</td>
+	</tr>
+
+	<tr>
+		<td style="padding:28px 32px 0;">
+			<p style={s.label}>Qué sigue</p>
+			<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;">
+				{
+					nextSteps.map((step, i) => (
+						<tr>
+							<td width="40" valign="top" style="padding:8px 0;">
+								<span
+									style={`display:inline-block;width:28px;height:28px;border-radius:999px;background:${c.brand600};font-family:${font};font-size:14px;line-height:28px;font-weight:600;color:#ffffff;text-align:center;`}
+								>
+									{i + 1}
+								</span>
+							</td>
+							<td valign="top" style="padding:8px 0;">
+								<p style={`margin:0;font-family:${font};font-size:16px;line-height:24px;font-weight:600;color:${c.brand900};`}>
+									{step.title}
+								</p>
+								<p style={`margin:2px 0 0;font-family:${font};font-size:14px;line-height:22px;color:${c.muted};`}>
+									{step.text}
+								</p>
+							</td>
+						</tr>
+					))
+				}
+			</table>
+		</td>
+	</tr>
+
+	<tr>
+		<td style="padding:24px 32px 32px;">
+			<p style={s.label}>Tu mensaje</p>
+			<div style={s.quote}>{message}</div>
+			<p style={`${s.p}margin-top:20px;font-size:14px;line-height:22px;`}>
+				¿Te olvidaste de algo? Respondé este email y lo sumamos a la conversación.
+			</p>
+		</td>
+	</tr>
+
+	<p slot="footer" style={`margin:0;font-family:${font};font-size:13px;line-height:20px;color:${c.muted};`}>
+		Ozen · <a href={`mailto:${EMAIL}`} style={s.link}>{EMAIL}</a> · <a href={INSTAGRAM_URL} style={s.link}>Instagram {INSTAGRAM_HANDLE}</a><br />
+		Recibiste este email porque completaste el formulario de contacto de nuestro sitio.
+	</p>
+</EmailLayout>

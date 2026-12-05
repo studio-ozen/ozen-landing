@@ -1,0 +1,57 @@
+---
+import Logo from './Logo.astro';
+import Button from './ui/Button.astro';
+import GlassChip from './ui/GlassChip.astro';
+import Orbs, { type Orb } from './ui/Orbs.astro';
+
+const services = ['Software a medida', 'Sitios web', 'Apps', 'Automatizaciones con IA'];
+
+// Positions from the Figma frame (1440px wide), relative to the top of the page.
+const orbs: Orb[] = [
+	{ x: -220, y: 260, size: 760, color: 'bg-brand-900', speed: 0.15 },
+	{ x: 560, y: -120, size: 360, color: 'bg-brand-400', speed: 0.35 },
+	{ x: 980, y: 40, size: 200, color: 'bg-accent-500', speed: 0.5 },
+	{ x: 1080, y: 380, size: 420, color: 'bg-mint-500', speed: 0.25 },
+];
+---
+
+<section
+	id="inicio"
+	class="relative isolate -mt-[81px] flex min-h-dvh flex-col justify-center px-5 pt-[129px] pb-16 lg:pb-20 short:pt-[105px] short:pb-10"
+	data-hero
+>
+	<Orbs orbs={orbs} />
+
+	<div class="mx-auto flex w-full max-w-[1180px] flex-col items-center gap-6 text-center short:gap-5">
+		<GlassChip dot data-hero-item>Estudio de desarrollo · Chivilcoy</GlassChip>
+
+		<Logo class="h-auto w-[200px] text-white sm:w-[280px] short:w-[200px]" data-hero-item />
+
+		<h1
+			class="max-w-[880px] text-[36px] leading-[1.05] font-extrabold tracking-[-0.035em] text-balance sm:text-5xl lg:text-[56px] lg:text-wrap"
+			data-hero-item
+		>
+			Soluciones digitales a medida que potencian tu negocio
+		</h1>
+
+		<p class="max-w-[680px] text-base leading-[1.5] font-medium text-brand-100 sm:text-lg" data-hero-item>
+			Diseñamos y desarrollamos software, sitios web, apps y automatizaciones con IA. Rápido, simple y
+			sin vueltas: nos enfocamos en lo que tu negocio necesita para crecer.
+		</p>
+
+		<div class="flex flex-wrap justify-center gap-3 pt-2" data-hero-item>
+			<Button href="#contacto">Pedí tu presupuesto</Button>
+			<Button href="#proyectos" variant="secondary">Ver proyectos</Button>
+		</div>
+
+		<ul class="flex flex-wrap justify-center gap-2 pt-8" aria-label="Servicios" data-hero-item>
+			{
+				services.map((service) => (
+					<li>
+						<GlassChip>{service}</GlassChip>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</section>

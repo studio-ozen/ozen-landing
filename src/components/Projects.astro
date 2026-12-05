@@ -1,0 +1,128 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import correlativas from '../assets/projects/correlativas.png';
+import gestion from '../assets/projects/gestion.png';
+import rejunte from '../assets/projects/rejunte.png';
+import Button from './ui/Button.astro';
+import Orbs, { type Orb } from './ui/Orbs.astro';
+import SectionHeading from './ui/SectionHeading.astro';
+
+interface Project {
+	title: string;
+	description: string;
+	tags: string[];
+	image: ImageMetadata;
+	imageAlt: string;
+	/** Link for "Ver proyecto". The link is hidden while this is empty. */
+	url?: string;
+}
+
+const projects: Project[] = [
+	{
+		title: 'Rejunte',
+		description:
+			'Chat web con inteligencia artificial que te propone recetas saludables con lo que tenés en la heladera.',
+		tags: ['IA', 'Chatbot'],
+		image: rejunte,
+		imageAlt: 'Pantalla de Rejunte en un celular, con la lista de chats de recetas.',
+		url: 'https://rejunte-bot-frontend.vercel.app/',
+	},
+	{
+		title: 'GestiON',
+		description:
+			'Sistema de gestión y punto de venta para comercios: ventas, productos, clientes y cajeros en un solo lugar.',
+		tags: ['Sistema de gestión', 'Punto de venta'],
+		image: gestion,
+		imageAlt: 'Portada del sitio de GestiON con una tablet que muestra una venta registrada.',
+		url: 'https://gestion-landing.vercel.app/',
+	},
+	{
+		title: 'Roadmap de correlativas',
+		description:
+			'Mapa de correlativas de la UNLu para ver qué materias tenés aprobadas y cuáles podés cursar después.',
+		tags: ['Web app', 'Educación'],
+		image: correlativas,
+		imageAlt: 'Mapa de materias de la Licenciatura en Sistemas de Información de la UNLu, por cuatrimestre.',
+		url: 'https://unlu-correlativas.vercel.app/',
+	},
+];
+
+// Background orbs, positioned on the 1440px Figma frame relative to the section's top.
+const orbs: Orb[] = [
+	{ x: 900, y: -523, size: 680, color: 'bg-brand-900' },
+	{ x: 420, y: -123, size: 380, color: 'bg-brand-400', speed: 0.15 },
+	{ x: 1120, y: 6, size: 260, color: 'bg-accent-500', speed: 0.3 },
+	{ x: -200, y: 366, size: 520, color: 'bg-mint-500', speed: 0.2 },
+	{ x: 860, y: 766, size: 440, color: 'bg-brand-400', speed: 0.25 },
+	{ x: 300, y: 1096, size: 620, color: 'bg-brand-900', speed: 0.1 },
+];
+---
+
+<section
+	id="proyectos"
+	class="relative isolate px-5 pt-20 pb-24 lg:pt-[120px] lg:pb-[140px]"
+	aria-labelledby="proyectos-title"
+>
+	<Orbs orbs={orbs} />
+
+	<div class="mx-auto flex max-w-[1180px] flex-col gap-12">
+		<SectionHeading
+			id="proyectos-title"
+			tone="dark"
+			eyebrow="Proyectos"
+			title="Algunas cosas que ya construimos"
+			description="Proyectos que desarrollamos de punta a punta, desde la idea hasta el producto funcionando."
+		/>
+
+		<ul class="grid gap-6 md:grid-cols-2" data-reveal-group>
+			{
+				projects.map((project) => (
+					<li class="group flex flex-col overflow-hidden rounded-card border border-glass-border bg-glass backdrop-blur-glass">
+						<div class="aspect-[580/300] overflow-hidden bg-brand-900">
+							<Image
+								src={project.image}
+								alt={project.imageAlt}
+								widths={[600, 900, 1200]}
+								sizes="(min-width: 1220px) 578px, (min-width: 768px) calc(50vw - 32px), calc(100vw - 40px)"
+								class="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+							/>
+						</div>
+						<div class="flex flex-1 flex-col gap-3 p-6 sm:p-8">
+							<ul class="flex flex-wrap gap-2" aria-label="Categorías">
+								{project.tags.map((tag) => (
+									<li class="rounded-full bg-brand-50 px-3 py-1 text-[13px] leading-none font-semibold text-brand-600">
+										{tag}
+									</li>
+								))}
+							</ul>
+							<h3 class="text-[22px] leading-[1.3] font-semibold tracking-[-0.01em] text-white">{project.title}</h3>
+							<p class="text-base leading-[1.7] text-brand-100">{project.description}</p>
+							{project.url && (
+								<a
+									href={project.url}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="mt-auto inline-flex w-fit items-center gap-1 text-base leading-[1.7] font-semibold text-brand-200 transition-colors hover:text-white"
+								>
+									Ver proyecto <span aria-hidden="true">→</span>
+									<span class="sr-only">{project.title} (se abre en una pestaña nueva)</span>
+								</a>
+							)}
+						</div>
+					</li>
+				))
+			}
+
+			<li
+				class="flex min-h-[320px] flex-col items-center justify-center gap-4 rounded-card border-2 border-dashed border-glass-border bg-brand-600/12 px-6 py-12 text-center sm:px-10"
+			>
+				<h3 class="text-2xl leading-[1.2] font-bold tracking-[-0.02em] text-white sm:text-[30px]">
+					¿Tu proyecto es el próximo?
+				</h3>
+				<p class="text-base leading-[1.7] text-brand-100">Contanos qué tenés en mente y lo pensamos juntos.</p>
+				<Button href="#contacto">Empecemos</Button>
+			</li>
+		</ul>
+	</div>
+</section>

@@ -1,0 +1,32 @@
+---
+export interface Orb {
+	/** Position and size in px on the 1440px-wide Figma frame, relative to the section's top-left corner. */
+	x: number;
+	y: number;
+	size: number;
+	/** Tailwind background class, e.g. `bg-brand-400`. */
+	color: string;
+	/** Optional scroll parallax speed (see `data-parallax` in scripts/animations.ts). */
+	speed?: number;
+}
+
+interface Props {
+	orbs: Orb[];
+	/** Extra classes for each orb, e.g. opacity. */
+	orbClass?: string;
+}
+
+const { orbs, orbClass = 'opacity-85' } = Astro.props;
+---
+
+<div class="pointer-events-none absolute inset-y-0 left-1/2 -z-10 w-[1440px] -translate-x-1/2" aria-hidden="true">
+	{
+		orbs.map((orb) => (
+			<span
+				class:list={['absolute rounded-full blur-orb', orb.speed && 'will-change-transform', orbClass, orb.color]}
+				style={`left:${orb.x}px;top:${orb.y}px;width:${orb.size}px;height:${orb.size}px`}
+				data-parallax={orb.speed}
+			/>
+		))
+	}
+</div>

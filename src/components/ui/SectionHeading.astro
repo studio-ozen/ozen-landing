@@ -1,0 +1,55 @@
+---
+interface Props {
+	eyebrow: string;
+	title: string;
+	description?: string;
+	/** `light` for sections on a light surface, `dark` for sections on the blue background. */
+	tone?: 'light' | 'dark';
+	id?: string;
+	align?: 'center' | 'left';
+}
+
+const { eyebrow, title, description, tone = 'light', id, align = 'center' } = Astro.props;
+const dark = tone === 'dark';
+---
+
+<header
+	class:list={[
+		'flex max-w-[760px] flex-col gap-4',
+		align === 'center' ? 'mx-auto items-center text-center' : 'items-start text-left',
+	]}
+	data-reveal-group
+>
+	<span
+		class:list={[
+			'inline-flex items-center gap-2 rounded-full text-[13px] leading-none font-semibold',
+			dark
+				? 'border border-glass-border bg-glass px-4 py-2 text-white backdrop-blur-glass'
+				: 'bg-brand-50 px-3 py-1 text-brand-600',
+		]}
+	>
+		{dark && <span class="size-2 shrink-0 rounded-full bg-accent-500" aria-hidden="true" />}
+		{eyebrow}
+	</span>
+	<h2
+		id={id}
+		class:list={[
+			'text-[32px] leading-[1.15] font-bold tracking-[-0.025em] text-balance sm:text-[40px]',
+			dark ? 'text-white' : 'text-brand-900',
+		]}
+	>
+		{title}
+	</h2>
+	{
+		description && (
+			<p
+				class:list={[
+					'max-w-[640px] text-base leading-[1.5] font-medium text-pretty sm:text-lg',
+					dark ? 'text-brand-100' : 'text-muted',
+				]}
+			>
+				{description}
+			</p>
+		)
+	}
+</header>

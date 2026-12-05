@@ -1,0 +1,182 @@
+---
+import { EMAIL, INSTAGRAM_HANDLE, INSTAGRAM_URL, LOCATION } from '../data/site';
+import SectionHeading from './ui/SectionHeading.astro';
+
+const contactItems = [
+	{ label: 'Email', value: EMAIL, href: `mailto:${EMAIL}` },
+	{ label: 'Instagram', value: INSTAGRAM_HANDLE, href: INSTAGRAM_URL, external: true },
+	{ label: 'Ubicación', value: LOCATION },
+];
+
+const projectTypes = ['Página web', 'App', 'IA', 'Chatbot', 'Otro'];
+
+const fieldClass =
+	'w-full rounded-field border border-line-strong bg-white px-4 py-3 text-base leading-[1.7] text-ink placeholder:text-subtle transition-colors focus:border-brand-600 focus:outline-none focus:ring-3 focus:ring-brand-600/15';
+const labelClass = 'text-[13px] leading-none font-semibold text-ink';
+---
+
+<section
+	id="contacto"
+	class="relative isolate z-10 rounded-[28px] bg-surface px-5 pt-20 pb-24 sm:rounded-section lg:pt-[112px] lg:pb-[140px]"
+	aria-labelledby="contacto-title"
+>
+	<div class="mx-auto flex max-w-[1180px] flex-col gap-12 lg:flex-row lg:items-start lg:gap-16">
+		<div class="flex flex-1 flex-col gap-4">
+			<SectionHeading
+				id="contacto-title"
+				align="left"
+				eyebrow="Contacto"
+				title="Hablemos de tu proyecto"
+				description="Contanos qué tenés en mente. Te respondemos, charlamos y armamos juntos el mejor camino para llevarlo adelante."
+			/>
+
+			<ul class="flex flex-col gap-3 pt-4" data-reveal-group>
+				{
+					contactItems.map((item) => {
+						const content = (
+							<>
+								<span class="text-xs leading-[1.4] font-bold tracking-[0.12em] text-brand-600 uppercase">
+									{item.label}
+								</span>
+								<span class="text-base leading-[1.7] font-semibold break-all text-brand-900">{item.value}</span>
+							</>
+						);
+						const boxClass = 'flex flex-col gap-1 rounded-field border border-line bg-white px-6 py-4';
+						return (
+							<li>
+								{item.href ? (
+									<a
+										href={item.href}
+										target={item.external ? '_blank' : undefined}
+										rel={item.external ? 'noopener noreferrer' : undefined}
+										class:list={[
+											boxClass,
+											'transition-[border-color,box-shadow] duration-200 hover:border-brand-600/30 hover:shadow-sm',
+										]}
+									>
+										{content}
+									</a>
+								) : (
+									<div class={boxClass}>{content}</div>
+								)}
+							</li>
+						);
+					})
+				}
+			</ul>
+		</div>
+
+		<form
+			class="flex flex-col gap-5 rounded-panel border border-line bg-white p-6 shadow-md sm:p-10 lg:w-[540px] lg:shrink-0"
+			method="post"
+			action="/api/contact"
+			accept-charset="UTF-8"
+			data-contact-form
+			aria-labelledby="form-title"
+			data-reveal
+		>
+			<h3 id="form-title" class="text-[22px] leading-[1.3] font-semibold tracking-[-0.01em] text-brand-900">
+				Escribinos
+			</h3>
+
+			<!-- Honeypot for bots: hidden from people and assistive tech. -->
+			<div class="hidden" aria-hidden="true">
+				<label>Empresa <input type="text" name="empresa" tabindex="-1" autocomplete="off" /></label>
+			</div>
+
+			<div class="flex flex-col gap-2">
+				<label for="contact-name" class={labelClass}>Nombre</label>
+				<input id="contact-name" name="nombre" type="text" autocomplete="name" required placeholder="Tu nombre" class={fieldClass} />
+			</div>
+
+			<div class="flex flex-col gap-2">
+				<label for="contact-email" class={labelClass}>Correo electrónico</label>
+				<input
+					id="contact-email"
+					name="email"
+					type="email"
+					autocomplete="email"
+					required
+					placeholder="vos@empresa.com"
+					class={fieldClass}
+				/>
+			</div>
+
+			<fieldset class="flex flex-col gap-2">
+				<legend class:list={[labelClass, 'mb-2']}>Tipo de proyecto</legend>
+				<div class="flex flex-wrap gap-0.5 rounded-[22px] border border-line-strong bg-brand-50 p-1 sm:rounded-full">
+					{
+						projectTypes.map((type, i) => (
+							<label class="flex-1 cursor-pointer rounded-full px-3.5 py-2 text-center text-[13px] leading-none font-semibold whitespace-nowrap text-muted transition-colors hover:text-brand-600 has-checked:bg-white has-checked:text-brand-600 has-checked:shadow-sm has-focus-visible:outline-2 has-focus-visible:outline-brand-600">
+								<input type="radio" name="tipo" value={type} checked={i === 0} class="sr-only" />
+								{type}
+							</label>
+						))
+					}
+				</div>
+			</fieldset>
+
+			<div class="flex flex-col gap-2">
+				<label for="contact-message" class={labelClass}>Contanos tu idea</label>
+				<textarea
+					id="contact-message"
+					name="mensaje"
+					rows="3"
+					required
+					placeholder="¿Qué querés construir o qué problema querés resolver?"
+					class:list={[fieldClass, 'resize-y']}></textarea>
+			</div>
+
+			<button
+				type="submit"
+				data-submit
+				class="inline-flex w-full items-center justify-center rounded-full bg-brand-600 px-6 py-3 text-[15px] leading-none font-semibold text-white shadow-brand transition-colors duration-200 hover:bg-brand-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 disabled:cursor-wait disabled:opacity-70"
+			>
+				Enviar mensaje
+			</button>
+
+			<p class="hidden rounded-field px-4 py-3 text-center text-sm leading-[1.6] font-semibold" data-form-status role="status"></p>
+
+			<p class="text-center text-sm leading-[1.6] text-muted">
+				También podés escribirnos directo a <a href={`mailto:${EMAIL}`} class="font-semibold text-brand-600 underline-offset-2 hover:underline">{EMAIL}</a>
+			</p>
+		</form>
+	</div>
+</section>
+
+<script>
+	const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+	const submit = form?.querySelector<HTMLButtonElement>('[data-submit]');
+	const status = form?.querySelector<HTMLElement>('[data-form-status]');
+
+	function showStatus(kind: 'success' | 'error', text: string) {
+		if (!status) return;
+		status.textContent = text;
+		status.classList.remove('hidden', 'bg-mint-50', 'text-mint-700', 'bg-accent-50', 'text-accent-800');
+		status.classList.add(...(kind === 'success' ? ['bg-mint-50', 'text-mint-700'] : ['bg-accent-50', 'text-accent-800']));
+	}
+
+	form?.addEventListener('submit', async (event) => {
+		event.preventDefault();
+		if (!submit) return;
+
+		submit.disabled = true;
+		submit.textContent = 'Enviando…';
+		status?.classList.add('hidden');
+
+		try {
+			const response = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+			const result = await response.json().catch(() => ({}));
+			if (!response.ok) throw new Error(result.error);
+
+			form.reset();
+			showStatus('success', '¡Gracias! Recibimos tu mensaje y te respondemos a la brevedad.');
+		} catch (error) {
+			const fallback = 'No pudimos enviar el mensaje. Probá de nuevo o escribinos directo por email.';
+			showStatus('error', error instanceof Error && error.message ? error.message : fallback);
+		} finally {
+			submit.disabled = false;
+			submit.textContent = 'Enviar mensaje';
+		}
+	});
+</script>

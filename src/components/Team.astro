@@ -1,0 +1,129 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import guido from '../assets/team/guido.png';
+import manuel from '../assets/team/manuel.png';
+import santino from '../assets/team/santino.png';
+import Orbs, { type Orb } from './ui/Orbs.astro';
+import SectionHeading from './ui/SectionHeading.astro';
+
+interface Member {
+	name: string;
+	role: string;
+	bio: string;
+	photo: ImageMetadata;
+	/** Profile links. A link is shown only when its URL is set. */
+	links: { linkedin?: string; github?: string; portfolio?: string };
+}
+
+// TODO: add GitHub and portfolio URLs when available.
+const members: Member[] = [
+	{
+		name: 'Guido Perroud',
+		role: 'Desarrollador backend · Bases de datos',
+		bio: 'Diseña y optimiza las bases de datos para que la información de tu negocio esté ordenada, segura y siempre disponible.',
+		photo: guido,
+		links: { linkedin: 'https://www.linkedin.com/in/guido-perroud-1744143a4/' },
+	},
+	{
+		name: 'Santino Maturo',
+		role: 'Desarrollador frontend · Desarrollo con IA',
+		bio: 'Se ocupa de que todo se vea bien y sea fácil de usar, y suma inteligencia artificial para desarrollar más rápido y mejor.',
+		photo: santino,
+		links: { linkedin: 'https://www.linkedin.com/in/santimat/' },
+	},
+	{
+		name: 'Manuel Falchettoni',
+		role: 'Desarrollador backend · Spring Boot · Java',
+		bio: 'Construye la lógica y las APIs que hacen funcionar cada sistema por detrás, con Spring Boot y Java.',
+		photo: manuel,
+		links: { linkedin: 'https://www.linkedin.com/in/manuel-falchettoni/' },
+	},
+];
+
+const linkLabels = { linkedin: 'LinkedIn', github: 'GitHub', portfolio: 'Portfolio' } as const;
+
+const facts = [
+	'Técnicos Universitarios en Programación · UTN',
+	'Desde Chivilcoy, Buenos Aires',
+	'Un mismo equipo de la idea a la entrega',
+];
+
+// Background orbs, positioned on the 1440px Figma frame relative to the section's top.
+const orbs: Orb[] = [
+	{ x: -240, y: 206, size: 640, color: 'bg-brand-900', speed: 0.1 },
+	{ x: 220, y: -13, size: 220, color: 'bg-accent-500', speed: 0.3 },
+	{ x: 1040, y: 26, size: 460, color: 'bg-mint-500', speed: 0.2 },
+	{ x: 640, y: 466, size: 380, color: 'bg-brand-400', speed: 0.25 },
+];
+---
+
+<section id="equipo" class="relative isolate px-5 pt-20 pb-24 lg:pt-[120px] lg:pb-[140px]" aria-labelledby="equipo-title">
+	<Orbs orbs={orbs} />
+
+	<div class="mx-auto flex max-w-[1180px] flex-col gap-12">
+		<SectionHeading
+			id="equipo-title"
+			tone="dark"
+			eyebrow="Equipo"
+			title="Tres amigos de Chivilcoy con ganas de construir"
+			description="Somos Técnicos Universitarios en Programación recibidos en la UTN. Nos gusta programar y estamos entusiasmados por llevar lo que sabemos al mundo real."
+		/>
+
+		<ul class="grid gap-6 md:grid-cols-3" data-reveal-group>
+			{
+				members.map((member) => {
+					const links = Object.entries(member.links).filter(([, url]) => url) as [keyof typeof linkLabels, string][];
+					return (
+						<li class="flex flex-col items-center gap-4 rounded-card border border-glass-border bg-glass px-8 py-10 text-center backdrop-blur-glass">
+							<Image
+								src={member.photo}
+								alt={`Foto de ${member.name}`}
+								width={112}
+								height={112}
+								densities={[1, 2]}
+								class="size-28 rounded-full border-3 border-glass-border object-cover"
+							/>
+							<div class="flex flex-col items-center gap-1 pt-1">
+								<h3 class="text-[22px] leading-[1.3] font-semibold tracking-[-0.01em] text-white">{member.name}</h3>
+								<p class="text-[13px] leading-[1.3] font-semibold text-brand-200">{member.role}</p>
+							</div>
+							<p class="text-sm leading-[1.6] text-brand-100">{member.bio}</p>
+							{links.length > 0 && (
+								<ul class="flex flex-wrap justify-center gap-2 pt-1">
+									{links.map(([key, url]) => (
+										<li>
+											<a
+												href={url}
+												target="_blank"
+												rel="noopener noreferrer"
+												class="inline-flex rounded-full border border-glass-border px-3 py-1 text-[13px] leading-[1.15] font-semibold text-white transition-colors hover:bg-white/10"
+											>
+												{linkLabels[key]}
+												<span class="sr-only"> de {member.name} (se abre en una pestaña nueva)</span>
+											</a>
+										</li>
+									))}
+								</ul>
+							)}
+						</li>
+					);
+				})
+			}
+		</ul>
+
+		<ul
+			class="flex flex-col items-center gap-3 text-center text-[15px] leading-[1.3] font-semibold text-brand-100 md:flex-row md:flex-wrap md:justify-center md:gap-x-8"
+			data-reveal
+		>
+			{
+				facts.map((fact, i) => (
+					<li class="flex items-center gap-8">
+						{i > 0 && <span class="hidden size-1.5 rounded-full bg-accent-500 md:block" aria-hidden="true" />}
+						{fact}
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</section>

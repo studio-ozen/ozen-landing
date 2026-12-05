@@ -3,6 +3,9 @@
 /* Short viewports (small laptops): lets the 100dvh hero fit without scrolling. */
 @custom-variant short (@media (max-height: 760px));
 
+/* Devices with a mouse or trackpad (desktop). Touch devices don't match. */
+@custom-variant fine-pointer (@media (hover: hover) and (pointer: fine));
+
 /*
  * Design tokens extracted from Figma — Ozen / Landing — Desktop (node 7:74).
  * Tailwind's default palette stays available; these tokens extend it.

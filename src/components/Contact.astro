@@ -1,9 +1,11 @@
 ---
 import { EMAIL, INSTAGRAM_HANDLE, INSTAGRAM_URL, LOCATION } from '../data/site';
+import Icon from './ui/Icon.astro';
 import SectionHeading from './ui/SectionHeading.astro';
 
-const contactItems = [
-	{ label: 'Email', value: EMAIL, href: `mailto:${EMAIL}` },
+const contactItems: { label: string; value: string; href?: string; external?: boolean; copy?: boolean }[] = [
+	// On desktop the email is copied to the clipboard; on touch devices it opens the mail app.
+	{ label: 'Email', value: EMAIL, href: `mailto:${EMAIL}`, copy: true },
 	{ label: 'Instagram', value: INSTAGRAM_HANDLE, href: INSTAGRAM_URL, external: true },
 	{ label: 'Ubicación', value: LOCATION },
 ];
@@ -33,15 +35,36 @@ const labelClass = 'text-[13px] leading-none font-semibold text-ink';
 			<ul class="flex flex-col gap-3 pt-4" data-reveal-group>
 				{
 					contactItems.map((item) => {
-						const content = (
-							<>
+						const text = (
+							<span class="flex min-w-0 flex-col gap-1">
 								<span class="text-xs leading-[1.4] font-bold tracking-[0.12em] text-brand-600 uppercase">
 									{item.label}
 								</span>
 								<span class="text-base leading-[1.7] font-semibold break-all text-brand-900">{item.value}</span>
-							</>
+							</span>
 						);
-						const boxClass = 'flex flex-col gap-1 rounded-field border border-line bg-white px-6 py-4';
+						const content = item.copy ? (
+							<>
+								{text}
+								<span
+									class="hidden shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] leading-none font-semibold fine-pointer:flex"
+									aria-hidden="true"
+								>
+									<span class="flex items-center gap-1.5 text-muted opacity-0 transition-opacity duration-200 group-hover/copy:opacity-100 group-focus-visible/copy:opacity-100 group-data-copied/copy:hidden">
+										<Icon name="copy" class="size-4" />
+										Copiar
+									</span>
+									<span class="hidden items-center gap-1.5 text-mint-700 group-data-copied/copy:flex">
+										<Icon name="check" class="size-4" />
+										¡Copiado!
+									</span>
+								</span>
+								<span class="sr-only" role="status" data-copy-status></span>
+							</>
+						) : (
+							text
+						);
+						const boxClass = 'flex items-center justify-between gap-4 rounded-field border border-line bg-white px-6 py-4';
 						return (
 							<li>
 								{item.href ? (
@@ -51,8 +74,10 @@ const labelClass = 'text-[13px] leading-none font-semibold text-ink';
 										rel={item.external ? 'noopener noreferrer' : undefined}
 										class:list={[
 											boxClass,
-											'transition-[border-color,box-shadow] duration-200 hover:border-brand-600/30 hover:shadow-sm',
+											'transition-[border-color,box-shadow,background-color] duration-200 hover:border-brand-600/30 hover:shadow-sm',
+											item.copy && 'group/copy data-copied:border-mint-500/40 data-copied:bg-mint-50/50',
 										]}
+										data-copy-email={item.copy ? item.value : undefined}
 									>
 										{content}
 									</a>
@@ -145,6 +170,34 @@ const labelClass = 'text-[13px] leading-none font-semibold text-ink';
 </section>
 
 <script>
+	// Desktop: copy the email instead of opening a mail app, which often isn't set up on a PC.
+	const isDesktopPointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+	document.querySelectorAll<HTMLAnchorElement>('[data-copy-email]').forEach((link) => {
+		let timer: number | undefined;
+		const status = link.querySelector<HTMLElement>('[data-copy-status]');
+
+		link.addEventListener('click', async (event) => {
+			if (!isDesktopPointer() || !navigator.clipboard) return; // Touch devices: open the mail app.
+			event.preventDefault();
+
+			try {
+				await navigator.clipboard.writeText(link.dataset.copyEmail ?? '');
+			} catch {
+				window.location.href = link.href; // Clipboard blocked: fall back to the mail app.
+				return;
+			}
+
+			link.setAttribute('data-copied', '');
+			if (status) status.textContent = 'Email copiado al portapapeles';
+			window.clearTimeout(timer);
+			timer = window.setTimeout(() => {
+				link.removeAttribute('data-copied');
+				if (status) status.textContent = '';
+			}, 2000);
+		});
+	});
+
 	const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
 	const submit = form?.querySelector<HTMLButtonElement>('[data-submit]');
 	const status = form?.querySelector<HTMLElement>('[data-form-status]');

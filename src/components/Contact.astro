@@ -1,11 +1,12 @@
 ---
-import { EMAIL, INSTAGRAM_HANDLE, INSTAGRAM_URL, LOCATION } from '../data/site';
+import { EMAIL, INSTAGRAM_HANDLE, INSTAGRAM_URL, LOCATION, WHATSAPP_NUMBER, WHATSAPP_URL } from '../data/site';
 import Icon from './ui/Icon.astro';
 import SectionHeading from './ui/SectionHeading.astro';
 
 const contactItems: { label: string; value: string; href?: string; external?: boolean; copy?: boolean }[] = [
 	// On desktop the email is copied to the clipboard; on touch devices it opens the mail app.
 	{ label: 'Email', value: EMAIL, href: `mailto:${EMAIL}`, copy: true },
+	{ label: 'WhatsApp', value: WHATSAPP_NUMBER, href: WHATSAPP_URL, external: true },
 	{ label: 'Instagram', value: INSTAGRAM_HANDLE, href: INSTAGRAM_URL, external: true },
 	{ label: 'Ubicación', value: LOCATION },
 ];

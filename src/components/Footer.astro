@@ -1,5 +1,5 @@
 ---
-import { EMAIL, INSTAGRAM_HANDLE, INSTAGRAM_URL, LOCATION } from '../data/site';
+import { EMAIL, INSTAGRAM_HANDLE, INSTAGRAM_URL, LOCATION, WHATSAPP_NUMBER, WHATSAPP_URL } from '../data/site';
 import Logo from './Logo.astro';
 import Orbs, { type Orb } from './ui/Orbs.astro';
 
@@ -13,6 +13,7 @@ const navLinks = [
 
 const contactLinks: { label: string; href?: string; external?: boolean }[] = [
 	{ label: EMAIL, href: `mailto:${EMAIL}` },
+	{ label: `WhatsApp · ${WHATSAPP_NUMBER}`, href: WHATSAPP_URL, external: true },
 	{ label: `Instagram · ${INSTAGRAM_HANDLE}`, href: INSTAGRAM_URL, external: true },
 	{ label: LOCATION },
 ];

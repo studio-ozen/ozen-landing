@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { CONTACT_FROM, RESEND_API_KEY } from 'astro:env/server';
 import { Resend } from 'resend';
 import { EMAIL } from '../../data/site';
+import { isBotEmail } from '../../lib/bot-filter';
 import {
 	confirmationEmailText,
 	contactEmailText,
@@ -49,6 +50,12 @@ export const POST = (async (context) => {
 
 	if (!name || !EMAIL_PATTERN.test(email) || !message || !PROJECT_TYPES.includes(type)) {
 		return json({ error: 'Revisá los datos del formulario: nombre, email válido y mensaje.' }, 400);
+	}
+
+	// Silent drop for known bot/spam emails so bots think the submission succeeded.
+	if (isBotEmail(email)) {
+		console.info('Contact form: filtered bot email.', { email });
+		return json({ ok: true }, 200);
 	}
 
 	// Checked after validation so a mistyped form doesn't use up attempts.

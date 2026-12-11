@@ -8,17 +8,31 @@ interface Props {
 	email: string;
 	type: string;
 	message: string;
+	spamReasons?: string[];
 }
 
-const { name, email, type, message } = Astro.props;
+const { name, email, type, message, spamReasons } = Astro.props;
+const isQuarantined = Boolean(spamReasons?.length);
 const replySubject = encodeURIComponent('Re: tu consulta a Ozen');
 ---
 
 <EmailLayout
-	title={`Nuevo mensaje de ${name}`}
-	subtitle="Nuevo mensaje desde el formulario de contacto"
-	preview={`${name} quiere hablar de un proyecto (${type}).`}
+	title={isQuarantined ? `[Posible spam] Nuevo mensaje de ${name}` : `Nuevo mensaje de ${name}`}
+	subtitle={isQuarantined ? 'Posible spam desde el formulario de contacto' : 'Nuevo mensaje desde el formulario de contacto'}
+	preview={`${isQuarantined ? '[Posible spam] ' : ''}${name} quiere hablar de un proyecto (${type}).`}
 >
+	{
+		isQuarantined && (
+			<tr>
+				<td style="padding:24px 32px 0;">
+					<div style={`padding:14px 16px;background:${c.accent50};border:1px solid ${c.accent500};border-radius:12px;font-family:${font};font-size:13px;line-height:20px;color:${c.accent800};`}>
+						<strong style="display:block;margin-bottom:4px;">Posible spam — sin confirmación automática</strong>
+						No se envió correo de confirmación al remitente. Señales detectadas: {spamReasons!.join(' · ')}.
+					</div>
+				</td>
+			</tr>
+		)
+	}
 	<tr>
 		<td style="padding:32px 32px 8px;">
 			<span style={s.tag}>{type}</span>

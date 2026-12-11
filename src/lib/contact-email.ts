@@ -7,6 +7,7 @@ export interface ContactEmailData {
 	email: string;
 	type: string;
 	message: string;
+	spamReasons?: string[];
 }
 
 // Note: the Container API is experimental in Astro and may change in minor releases.
@@ -26,8 +27,11 @@ export const renderContactEmail = (data: ContactEmailData) => render(ContactEmai
 export const renderConfirmationEmail = (data: ContactEmailData) => render(ConfirmationEmail, data);
 
 /** Plain-text fallbacks for clients that don't show HTML. */
-export function contactEmailText({ name, email, type, message }: ContactEmailData): string {
-	return `Nombre: ${name}\nEmail: ${email}\nTipo de proyecto: ${type}\n\n${message}`;
+export function contactEmailText({ name, email, type, message, spamReasons }: ContactEmailData): string {
+	const spamHeader = spamReasons?.length
+		? `[POSIBLE SPAM — no se envió correo de confirmación al remitente]\nSeñales: ${spamReasons.join(' · ')}\n\n`
+		: '';
+	return `${spamHeader}Nombre: ${name}\nEmail: ${email}\nTipo de proyecto: ${type}\n\n${message}`;
 }
 
 export function confirmationEmailText({ name, type, message }: ContactEmailData): string {

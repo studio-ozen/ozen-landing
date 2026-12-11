@@ -1,4 +1,5 @@
 ---
+import { TURNSTILE_SITE_KEY } from 'astro:env/client';
 import { EMAIL, INSTAGRAM_HANDLE, INSTAGRAM_URL, LOCATION, WHATSAPP_NUMBER, WHATSAPP_URL } from '../data/site';
 import Icon from './ui/Icon.astro';
 import SectionHeading from './ui/SectionHeading.astro';
@@ -93,7 +94,7 @@ const labelClass = 'text-[13px] leading-none font-semibold text-ink';
 		</div>
 
 		<form
-			class="flex flex-col gap-5 rounded-panel border border-line bg-white p-6 shadow-md sm:p-10 lg:w-[540px] lg:shrink-0"
+			class="relative flex flex-col gap-5 rounded-panel border border-line bg-white p-6 shadow-md sm:p-10 lg:w-[540px] lg:shrink-0"
 			method="post"
 			action="/api/contact"
 			accept-charset="UTF-8"
@@ -105,9 +106,9 @@ const labelClass = 'text-[13px] leading-none font-semibold text-ink';
 				Escribinos
 			</h3>
 
-			<!-- Honeypot for bots: hidden from people and assistive tech. -->
-			<div class="hidden" aria-hidden="true">
-				<label>Empresa <input type="text" name="empresa" tabindex="-1" autocomplete="off" /></label>
+			<!-- Honeypot for bots: positioned off-screen (avoid display:none, which modern bots skip). -->
+			<div class="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0" aria-hidden="true">
+				<label>Sitio web <input type="text" name="website" tabindex="-1" autocomplete="new-password" /></label>
 			</div>
 
 			<div class="flex flex-col gap-2">
@@ -153,6 +154,18 @@ const labelClass = 'text-[13px] leading-none font-semibold text-ink';
 					class:list={[fieldClass, 'resize-y']}></textarea>
 			</div>
 
+			{
+				TURNSTILE_SITE_KEY && (
+					<div
+						class="cf-turnstile"
+						data-sitekey={TURNSTILE_SITE_KEY}
+						data-appearance="interaction-only"
+						data-language="es"
+						data-theme="light"
+					/>
+				)
+			}
+
 			<button
 				type="submit"
 				data-submit
@@ -169,6 +182,8 @@ const labelClass = 'text-[13px] leading-none font-semibold text-ink';
 		</form>
 	</div>
 </section>
+
+{TURNSTILE_SITE_KEY && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />}
 
 <script>
 	// Desktop: copy the email instead of opening a mail app, which often isn't set up on a PC.
@@ -202,6 +217,11 @@ const labelClass = 'text-[13px] leading-none font-semibold text-ink';
 	const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
 	const submit = form?.querySelector<HTMLButtonElement>('[data-submit]');
 	const status = form?.querySelector<HTMLElement>('[data-form-status]');
+	let formStartedAt = Date.now();
+
+	function resetTurnstile() {
+		(window as Window & { turnstile?: { reset?: () => void } }).turnstile?.reset?.();
+	}
 
 	function showStatus(kind: 'success' | 'error', text: string) {
 		if (!status) return;
@@ -219,16 +239,21 @@ const labelClass = 'text-[13px] leading-none font-semibold text-ink';
 		status?.classList.add('hidden');
 
 		try {
-			const response = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+			const formData = new FormData(form);
+			formData.set('_elapsed', String(Math.max(0, Date.now() - formStartedAt)));
+
+			const response = await fetch(form.action, { method: 'POST', body: formData });
 			const result = await response.json().catch(() => ({}));
 			if (!response.ok) throw new Error(result.error);
 
 			form.reset();
+			formStartedAt = Date.now();
 			showStatus('success', '¡Gracias! Recibimos tu mensaje y te respondemos a la brevedad.');
 		} catch (error) {
 			const fallback = 'No pudimos enviar el mensaje. Probá de nuevo o escribinos directo por email.';
 			showStatus('error', error instanceof Error && error.message ? error.message : fallback);
 		} finally {
+			resetTurnstile();
 			submit.disabled = false;
 			submit.textContent = 'Enviar mensaje';
 		}

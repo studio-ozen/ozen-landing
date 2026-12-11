@@ -43,7 +43,9 @@ La landing presenta el estudio y canaliza consultas de nuevos proyectos en una s
 
 El sitio se genera de forma estática y únicamente las rutas de API se ejecutan como funciones serverless en Vercel (`export const prerender = false`):
 
-- Validación de campos y campo *honeypot* anti-spam.
+- Validación de campos, campo *honeypot* fuera de pantalla y tiempo de llenado.
+- **Cloudflare Turnstile** (modo *Managed* con `appearance="interaction-only"`, invisible para humanos; si no se configuran credenciales, se omite).
+- **Filtro anti-spam en 3 niveles** (`src/lib/bot-filter.ts`): descarte silencioso para emails bot y spam de alta certeza, y cuarentena con asunto `[Posible spam]` (sin correo de confirmación) para casos dudosos — evitando perder clientes reales que mencionen SEO o enlaces.
 - **Rate limiting** con Upstash Redis (3 envíos por IP cada 30 minutos; si no se configuran credenciales, se omite).
 - Envío de emails con **Resend** usando plantillas renderizadas desde componentes Astro (`src/emails/`): una notificación para el equipo y un correo de confirmación automático para quien escribe.
 
@@ -86,7 +88,7 @@ El sitio se genera de forma estática y únicamente las rutas de API se ejecutan
 
 ### Variables de entorno
 
-Creá un archivo `.env` en la raíz del proyecto:
+Copiá `.env.example` a `.env` en la raíz del proyecto y completá tus claves:
 
 ```env
 RESEND_API_KEY=re_xxxxxxxxx
@@ -95,7 +97,13 @@ CONTACT_FROM="Ozen Web <onboarding@resend.dev>"
 # Opcionales: habilitan el rate limit del formulario de contacto
 UPSTASH_REDIS_REST_URL=
 UPSTASH_REDIS_REST_TOKEN=
+
+# Opcionales: habilitan Cloudflare Turnstile (widget Managed invisible)
+TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=
 ```
+
+> **Tip para Gmail:** podés crear un filtro con `Asunto: [Posible spam]` para mover los mensajes en cuarentena a una etiqueta aparte sin perder nunca un posible cliente real.
 
 ### Comandos
 
@@ -105,10 +113,12 @@ UPSTASH_REDIS_REST_TOKEN=
 | `pnpm dev` | Levanta el servidor local en `http://localhost:4321` |
 | `pnpm build` | Genera el build de producción en `./dist/` |
 | `pnpm preview` | Previsualiza el build de producción localmente |
+| `pnpm test` | Ejecuta los tests unitarios del filtro anti-spam |
 
 ### Vista previa de emails (solo desarrollo)
 
 Con el servidor local corriendo podés inspeccionar los correos en el navegador:
 
 - `http://localhost:4321/api/email-preview` — Email que recibe el equipo.
+- `http://localhost:4321/api/email-preview?spam` — Email en cuarentena (`[Posible spam]`) que recibe el equipo.
 - `http://localhost:4321/api/email-preview?confirmacion` — Email de confirmación que recibe el visitante.

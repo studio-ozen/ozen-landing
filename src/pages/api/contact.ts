@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { CONTACT_FROM, RESEND_API_KEY } from 'astro:env/server';
 import { Resend } from 'resend';
 import { EMAIL } from '../../data/site';
-import { isBotEmail } from '../../lib/bot-filter';
+import { evaluateContactSubmission, formatSpamReasons, isBotEmail } from '../../lib/bot-filter';
 import {
 	confirmationEmailText,
 	contactEmailText,
@@ -11,6 +11,7 @@ import {
 	type ContactEmailData,
 } from '../../lib/contact-email';
 import { checkContactRateLimit } from '../../lib/rate-limit';
+import { verifyTurnstileToken } from '../../lib/turnstile';
 
 export const prerender = false;
 
@@ -31,6 +32,14 @@ function getClientIp(request: Request, clientAddress: () => string): string {
 
 const field = (data: FormData, name: string, max: number) => String(data.get(name) ?? '').trim().slice(0, max);
 
+function parseElapsedMs(data: FormData): number | null {
+	const raw = data.get('_elapsed');
+	if (raw === null) return null;
+	const parsed = Number(String(raw).trim());
+	if (!Number.isFinite(parsed) || parsed < 0) return null;
+	return parsed;
+}
+
 export const POST = (async (context) => {
 	const { request } = context;
 	let data: FormData;
@@ -40,8 +49,11 @@ export const POST = (async (context) => {
 		return json({ error: 'Formato inválido.' }, 400);
 	}
 
-	// Honeypot: real visitors never see or fill this field.
-	if (field(data, 'empresa', 200)) return json({ ok: true }, 200);
+	// Honeypot: real visitors never see or fill these fields (accepts legacy `empresa` and new `website`).
+	if (field(data, 'empresa', 200) || field(data, 'website', 200)) {
+		console.info('Contact form: honeypot triggered.');
+		return json({ ok: true }, 200);
+	}
 
 	const name = field(data, 'nombre', 120);
 	const email = field(data, 'email', 200);
@@ -58,8 +70,26 @@ export const POST = (async (context) => {
 		return json({ ok: true }, 200);
 	}
 
+	const clientIp = getClientIp(request, () => context.clientAddress);
+
+	// Anti-bot challenge (Cloudflare Turnstile). Returns 400 on failure so real humans can retry.
+	const turnstileToken = field(data, 'cf-turnstile-response', 2048);
+	const turnstile = await verifyTurnstileToken(turnstileToken, clientIp);
+	if (!turnstile.ok) {
+		console.info('Contact form: Turnstile rejected submission.', {
+			reason: turnstile.reason,
+			errorCodes: turnstile.errorCodes,
+		});
+		return json(
+			{
+				error: 'No pudimos verificar que sos humano. Recargá la página e intentá de nuevo o escribinos por email o WhatsApp.',
+			},
+			400,
+		);
+	}
+
 	// Checked after validation so a mistyped form doesn't use up attempts.
-	const limit = await checkContactRateLimit(getClientIp(request, () => context.clientAddress));
+	const limit = await checkContactRateLimit(clientIp);
 	if (!limit.allowed) {
 		const minutes = Math.ceil(limit.retryAfterSeconds / 60);
 		return json(
@@ -71,6 +101,33 @@ export const POST = (async (context) => {
 		);
 	}
 
+	// Multi-signal content & timing scoring: high-confidence spam is silently dropped;
+	// borderline messages are quarantined with [Posible spam] and skip the confirmation email.
+	const evaluation = evaluateContactSubmission({
+		name,
+		email,
+		message,
+		elapsedMs: parseElapsedMs(data),
+	});
+
+	if (evaluation.verdict === 'drop') {
+		console.info('Contact form: dropped high-confidence spam.', {
+			email,
+			score: evaluation.score,
+			reasons: evaluation.reasons,
+		});
+		return json({ ok: true }, 200);
+	}
+
+	const isQuarantined = evaluation.verdict === 'quarantine';
+	if (isQuarantined) {
+		console.info('Contact form: quarantined suspicious submission.', {
+			email,
+			score: evaluation.score,
+			reasons: evaluation.reasons,
+		});
+	}
+
 	const sendError = { error: 'No pudimos enviar el mensaje. Probá de nuevo o escribinos directo por email.' };
 
 	if (!RESEND_API_KEY) {
@@ -78,7 +135,13 @@ export const POST = (async (context) => {
 		return json(sendError, 500);
 	}
 
-	const emailData = { name, email, type, message };
+	const emailData: ContactEmailData = {
+		name,
+		email,
+		type,
+		message,
+		spamReasons: isQuarantined ? formatSpamReasons(evaluation.reasons) : undefined,
+	};
 	const resend = new Resend(RESEND_API_KEY);
 
 	try {
@@ -86,7 +149,7 @@ export const POST = (async (context) => {
 			from: CONTACT_FROM,
 			to: EMAIL,
 			replyTo: email,
-			subject: `Nuevo proyecto (${type}) — ${name}`,
+			subject: `${isQuarantined ? '[Posible spam] ' : ''}Nuevo proyecto (${type}) — ${name}`,
 			html: await renderContactEmail(emailData),
 			text: contactEmailText(emailData),
 		});
@@ -101,10 +164,13 @@ export const POST = (async (context) => {
 		return json(sendError, 500);
 	}
 
-	// The team already has the message, so a failed confirmation must not fail the request.
-	await sendConfirmation(resend, emailData);
+	// Skip confirmation email for quarantined submissions to avoid auto-replying to spammers.
+	if (!isQuarantined) {
+		// The team already has the message, so a failed confirmation must not fail the request.
+		await sendConfirmation(resend, emailData);
+	}
 
-		return json({ ok: true }, 200);
+	return json({ ok: true }, 200);
 }) satisfies APIRoute;
 
 /** Lets the visitor know their message arrived. Replies go to the team's inbox. */

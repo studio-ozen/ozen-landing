@@ -27,6 +27,9 @@ export default defineConfig({
 			// Upstash Redis (REST) for the contact form rate limit. Without them the limit is skipped.
 			UPSTASH_REDIS_REST_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
 			UPSTASH_REDIS_REST_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
+			// Cloudflare Turnstile anti-bot check. Without them the verification is skipped (e.g. local dev).
+			TURNSTILE_SITE_KEY: envField.string({ context: 'client', access: 'public', optional: true }),
+			TURNSTILE_SECRET_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
 		},
 	},
 });

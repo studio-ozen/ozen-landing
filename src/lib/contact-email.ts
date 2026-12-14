@@ -1,12 +1,14 @@
 import { experimental_AstroContainer } from 'astro/container';
 import ConfirmationEmail from '../emails/ConfirmationEmail.astro';
 import ContactEmail from '../emails/ContactEmail.astro';
+import { DEFAULT_LOCALE, getTranslations, type Locale } from '../i18n';
 
 export interface ContactEmailData {
 	name: string;
 	email: string;
 	type: string;
 	message: string;
+	locale?: Locale;
 	spamReasons?: string[];
 }
 
@@ -34,7 +36,7 @@ export function contactEmailText({ name, email, type, message, spamReasons }: Co
 	return `${spamHeader}Nombre: ${name}\nEmail: ${email}\nTipo de proyecto: ${type}\n\n${message}`;
 }
 
-export function confirmationEmailText({ name, type, message }: ContactEmailData): string {
+export function confirmationEmailText({ name, type, message, locale = DEFAULT_LOCALE }: ContactEmailData): string {
 	const firstName = name.split(/\s+/)[0];
-	return `¡Gracias, ${firstName}!\n\nRecibimos tu mensaje sobre ${type} y te vamos a responder a la brevedad.\n\nTu mensaje:\n${message}\n\n¿Te olvidaste de algo? Respondé este email y lo sumamos a la conversación.\n\nOzen`;
+	return getTranslations(locale).confirmationEmail.plainText(firstName, type, message);
 }

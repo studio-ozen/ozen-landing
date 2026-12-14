@@ -8,12 +8,14 @@ interface Props {
 	subtitle: string;
 	/** Inbox preview text shown next to the subject. */
 	preview: string;
+	/** HTML lang attribute for the email document. */
+	lang?: string;
 }
 
-const { title, subtitle, preview } = Astro.props;
+const { title, subtitle, preview, lang = 'es' } = Astro.props;
 ---
 
-<html lang="es">
+<html lang={lang}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />

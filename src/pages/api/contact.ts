@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { CONTACT_FROM, RESEND_API_KEY } from 'astro:env/server';
 import { Resend } from 'resend';
 import { EMAIL } from '../../data/site';
+import { DEFAULT_LOCALE, getTranslations, parseProjectType, resolveLocale, type Locale } from '../../i18n';
 import { evaluateContactSubmission, formatSpamReasons, isBotEmail } from '../../lib/bot-filter';
 import {
 	confirmationEmailText,
@@ -15,7 +16,6 @@ import { verifyTurnstileToken } from '../../lib/turnstile';
 
 export const prerender = false;
 
-const PROJECT_TYPES = ['Página web', 'App', 'IA', 'Chatbot', 'Otro'];
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const json = (body: Record<string, unknown>, status: number, headers: Record<string, string> = {}) =>
@@ -46,8 +46,11 @@ export const POST = (async (context) => {
 	try {
 		data = await request.formData();
 	} catch {
-		return json({ error: 'Formato inválido.' }, 400);
+		return json({ error: getTranslations(DEFAULT_LOCALE).api.invalidFormat }, 400);
 	}
+
+	const locale: Locale = resolveLocale(field(data, 'locale', 10) || undefined);
+	const t = getTranslations(locale);
 
 	// Honeypot: real visitors never see or fill these fields (accepts legacy `empresa` and new `website`).
 	if (field(data, 'empresa', 200) || field(data, 'website', 200)) {
@@ -57,12 +60,16 @@ export const POST = (async (context) => {
 
 	const name = field(data, 'nombre', 120);
 	const email = field(data, 'email', 200);
-	const type = field(data, 'tipo', 40);
+	const projectTypeKey = parseProjectType(field(data, 'tipo', 40));
 	const message = field(data, 'mensaje', 5000);
 
-	if (!name || !EMAIL_PATTERN.test(email) || !message || !PROJECT_TYPES.includes(type)) {
-		return json({ error: 'Revisá los datos del formulario: nombre, email válido y mensaje.' }, 400);
+	if (!name || !EMAIL_PATTERN.test(email) || !message || !projectTypeKey) {
+		return json({ error: t.api.validationError }, 400);
 	}
+
+	// Team inbox receives the Spanish project type; visitor confirmation uses their locale.
+	const teamTypeLabel = getTranslations(DEFAULT_LOCALE).contact.form.projectTypes[projectTypeKey];
+	const visitorTypeLabel = t.contact.form.projectTypes[projectTypeKey];
 
 	// Silent drop for known bot/spam emails so bots think the submission succeeded.
 	if (isBotEmail(email)) {
@@ -80,25 +87,16 @@ export const POST = (async (context) => {
 			reason: turnstile.reason,
 			errorCodes: turnstile.errorCodes,
 		});
-		return json(
-			{
-				error: 'No pudimos verificar que sos humano. Recargá la página e intentá de nuevo o escribinos por email o WhatsApp.',
-			},
-			400,
-		);
+		return json({ error: t.api.turnstileError }, 400);
 	}
 
 	// Checked after validation so a mistyped form doesn't use up attempts.
 	const limit = await checkContactRateLimit(clientIp);
 	if (!limit.allowed) {
 		const minutes = Math.ceil(limit.retryAfterSeconds / 60);
-		return json(
-			{
-				error: `Ya recibimos varios mensajes desde tu conexión. Probá de nuevo en ${minutes} ${minutes === 1 ? 'minuto' : 'minutos'} o escribinos directo por email.`,
-			},
-			429,
-			{ 'Retry-After': String(limit.retryAfterSeconds) },
-		);
+		return json({ error: t.api.rateLimitError(minutes) }, 429, {
+			'Retry-After': String(limit.retryAfterSeconds),
+		});
 	}
 
 	// Multi-signal content & timing scoring: high-confidence spam is silently dropped;
@@ -128,17 +126,17 @@ export const POST = (async (context) => {
 		});
 	}
 
-	const sendError = { error: 'No pudimos enviar el mensaje. Probá de nuevo o escribinos directo por email.' };
+	const sendError = { error: t.api.sendError };
 
 	if (!RESEND_API_KEY) {
 		console.error('Contact form: RESEND_API_KEY is not set.');
 		return json(sendError, 500);
 	}
 
-	const emailData: ContactEmailData = {
+	const teamEmailData: ContactEmailData = {
 		name,
 		email,
-		type,
+		type: teamTypeLabel,
 		message,
 		spamReasons: isQuarantined ? formatSpamReasons(evaluation.reasons) : undefined,
 	};
@@ -149,9 +147,9 @@ export const POST = (async (context) => {
 			from: CONTACT_FROM,
 			to: EMAIL,
 			replyTo: email,
-			subject: `${isQuarantined ? '[Posible spam] ' : ''}Nuevo proyecto (${type}) — ${name}`,
-			html: await renderContactEmail(emailData),
-			text: contactEmailText(emailData),
+			subject: `${isQuarantined ? '[Posible spam] ' : ''}Nuevo proyecto (${teamTypeLabel}) — ${name}`,
+			html: await renderContactEmail(teamEmailData),
+			text: contactEmailText(teamEmailData),
 		});
 
 		if (error) {
@@ -167,7 +165,13 @@ export const POST = (async (context) => {
 	// Skip confirmation email for quarantined submissions to avoid auto-replying to spammers.
 	if (!isQuarantined) {
 		// The team already has the message, so a failed confirmation must not fail the request.
-		await sendConfirmation(resend, emailData);
+		await sendConfirmation(resend, {
+			name,
+			email,
+			type: visitorTypeLabel,
+			message,
+			locale,
+		});
 	}
 
 	return json({ ok: true }, 200);
@@ -175,12 +179,13 @@ export const POST = (async (context) => {
 
 /** Lets the visitor know their message arrived. Replies go to the team's inbox. */
 async function sendConfirmation(resend: Resend, data: ContactEmailData) {
+	const locale = data.locale ?? DEFAULT_LOCALE;
 	try {
 		const { error } = await resend.emails.send({
 			from: CONTACT_FROM,
 			to: data.email,
 			replyTo: EMAIL,
-			subject: 'Recibimos tu mensaje — Ozen',
+			subject: getTranslations(locale).confirmationEmail.subject,
 			html: await renderConfirmationEmail(data),
 			text: confirmationEmailText(data),
 		});

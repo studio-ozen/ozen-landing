@@ -1,43 +1,20 @@
 ---
+import { getTranslations, resolveLocale, type Locale } from '../i18n';
 import Button from './ui/Button.astro';
 import SectionHeading from './ui/SectionHeading.astro';
 
-const steps: { title: string; description: string; tag?: string }[] = [
-	{
-		title: 'Nos contactás',
-		description: 'Escribinos por WhatsApp o desde el formulario y contanos tu idea o el problema que querés resolver.',
-	},
-	{
-		title: 'Entrevista',
-		description: 'Charlamos en detalle para entender bien qué querés construir, para quién es y qué tiene que resolver.',
-	},
-	{
-		title: 'Prototipo',
-		description:
-			'En un plazo corto te mostramos un prototipo de lo que vamos a desarrollar, para que lo veas y opines antes de arrancar.',
-		tag: 'Plazo corto',
-	},
-	{
-		title: 'Desarrollo',
-		description: 'Una vez que confirmás el prototipo, pasamos a la etapa de desarrollo real del producto.',
-		tag: '50% al confirmar',
-	},
-	{
-		title: 'Avances',
-		description:
-			'Te mostramos los avances durante todo el proceso, para que no quede ninguna duda y el resultado sea lo que buscás.',
-	},
-	{
-		title: 'Entrega',
-		description: 'Te entregamos el producto terminado y funcionando, listo para usar.',
-		tag: '50% con la entrega',
-	},
-];
+interface Props {
+	locale?: Locale;
+}
 
-const payments = [
-	{ amount: '50%', title: 'Al confirmar el prototipo', detail: 'Para arrancar con el desarrollo.', color: 'text-accent-500' },
-	{ amount: '50%', title: 'Con la entrega', detail: 'Cuando recibís el producto terminado.', color: 'text-brand-200' },
-];
+const locale = Astro.props.locale ?? resolveLocale(Astro.currentLocale);
+const t = getTranslations(locale);
+
+const paymentColors = ['text-accent-500', 'text-brand-200'];
+const payments = t.process.payment.items.map((item, i) => ({
+	...item,
+	color: paymentColors[i] ?? 'text-brand-200',
+}));
 ---
 
 <section
@@ -48,16 +25,16 @@ const payments = [
 	<div class="mx-auto flex max-w-[1180px] flex-col gap-12">
 		<SectionHeading
 			id="proceso-title"
-			eyebrow="Proceso"
-			title="Cómo trabajamos"
-			description="Un proceso simple y transparente: vas a saber en qué estamos en cada momento, desde la primera charla hasta la entrega."
+			eyebrow={t.process.eyebrow}
+			title={t.process.title}
+			description={t.process.description}
 		/>
 
 		<div class="flex flex-col gap-12 lg:flex-row lg:items-start lg:gap-16">
 			<ol class="flex-1" data-reveal-group>
 				{
-					steps.map((step, i) => {
-						const last = i === steps.length - 1;
+					t.process.steps.map((step, i) => {
+						const last = i === t.process.steps.length - 1;
 						return (
 							<li class="flex gap-4 sm:gap-6">
 								<div class="flex w-12 shrink-0 flex-col items-center gap-2">
@@ -95,9 +72,11 @@ const payments = [
 				data-reveal
 			>
 				<div class="flex flex-col gap-2">
-					<p class="text-xs leading-[1.4] font-bold tracking-[0.12em] text-brand-200 uppercase">Forma de pago</p>
+					<p class="text-xs leading-[1.4] font-bold tracking-[0.12em] text-brand-200 uppercase">
+						{t.process.payment.eyebrow}
+					</p>
 					<h3 id="pago-title" class="text-2xl leading-[1.2] font-bold tracking-[-0.02em] text-white sm:text-[30px]">
-						Dos pagos, sin sorpresas
+						{t.process.payment.title}
 					</h3>
 				</div>
 
@@ -123,9 +102,9 @@ const payments = [
 					))
 				}
 
-				<p class="text-sm leading-[1.6] text-brand-100">Sabés desde el principio cuánto y cuándo pagás.</p>
+				<p class="text-sm leading-[1.6] text-brand-100">{t.process.payment.note}</p>
 
-				<Button href="#contacto" class="w-fit">Contanos tu proyecto</Button>
+				<Button href="#contacto" class="w-fit">{t.process.payment.cta}</Button>
 			</aside>
 		</div>
 	</div>

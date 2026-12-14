@@ -4,8 +4,16 @@ import type { ImageMetadata } from 'astro';
 import guido from '../assets/team/guido.png';
 import manuel from '../assets/team/manuel.png';
 import santino from '../assets/team/santino.png';
+import { getTranslations, resolveLocale, type Locale } from '../i18n';
 import Orbs, { type Orb } from './ui/Orbs.astro';
 import SectionHeading from './ui/SectionHeading.astro';
+
+interface Props {
+	locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? resolveLocale(Astro.currentLocale);
+const t = getTranslations(locale);
 
 interface Member {
 	name: string;
@@ -20,34 +28,28 @@ interface Member {
 const members: Member[] = [
 	{
 		name: 'Guido Perroud',
-		role: 'Desarrollador backend · Bases de datos',
-		bio: 'Diseña y optimiza las bases de datos para que la información de tu negocio esté ordenada, segura y siempre disponible.',
+		role: t.team.members.guido.role,
+		bio: t.team.members.guido.bio,
 		photo: guido,
 		links: { linkedin: 'https://www.linkedin.com/in/guido-perroud-1744143a4/' },
 	},
 	{
 		name: 'Santino Maturo',
-		role: 'Desarrollador frontend · Desarrollo con IA',
-		bio: 'Se ocupa de que todo se vea bien y sea fácil de usar, y suma inteligencia artificial para desarrollar más rápido y mejor.',
+		role: t.team.members.santino.role,
+		bio: t.team.members.santino.bio,
 		photo: santino,
 		links: { linkedin: 'https://www.linkedin.com/in/santimat/' },
 	},
 	{
 		name: 'Manuel Falchettoni',
-		role: 'Desarrollador backend · Spring Boot · Java',
-		bio: 'Construye la lógica y las APIs que hacen funcionar cada sistema por detrás, con Spring Boot y Java.',
+		role: t.team.members.manuel.role,
+		bio: t.team.members.manuel.bio,
 		photo: manuel,
 		links: { linkedin: 'https://www.linkedin.com/in/manuel-falchettoni/' },
 	},
 ];
 
 const linkLabels = { linkedin: 'LinkedIn', github: 'GitHub', portfolio: 'Portfolio' } as const;
-
-const facts = [
-	'Técnicos Universitarios en Programación · UTN',
-	'Desde Chivilcoy, Buenos Aires',
-	'Un mismo equipo de la idea a la entrega',
-];
 
 // Background orbs, positioned on the 1440px Figma frame relative to the section's top.
 const orbs: Orb[] = [
@@ -65,9 +67,9 @@ const orbs: Orb[] = [
 		<SectionHeading
 			id="equipo-title"
 			tone="dark"
-			eyebrow="Equipo"
-			title="Tres amigos de Chivilcoy con ganas de construir"
-			description="Somos Técnicos Universitarios en Programación recibidos en la UTN. Nos gusta programar y estamos entusiasmados por llevar lo que sabemos al mundo real."
+			eyebrow={t.team.eyebrow}
+			title={t.team.title}
+			description={t.team.description}
 		/>
 
 		<ul class="grid gap-6 md:grid-cols-3" data-reveal-group>
@@ -78,7 +80,7 @@ const orbs: Orb[] = [
 						<li class="flex flex-col items-center gap-4 rounded-card border border-glass-border bg-glass px-8 py-10 text-center backdrop-blur-glass">
 							<Image
 								src={member.photo}
-								alt={`Foto de ${member.name}`}
+								alt={t.team.photoAlt(member.name)}
 								width={112}
 								height={112}
 								densities={[1, 2]}
@@ -100,7 +102,7 @@ const orbs: Orb[] = [
 												class="inline-flex rounded-full border border-glass-border px-3 py-1 text-[13px] leading-[1.15] font-semibold text-white transition-colors hover:bg-white/10"
 											>
 												{linkLabels[key]}
-												<span class="sr-only"> de {member.name} (se abre en una pestaña nueva)</span>
+												<span class="sr-only">{t.team.profileLinkSrOnly(member.name)}</span>
 											</a>
 										</li>
 									))}
@@ -117,7 +119,7 @@ const orbs: Orb[] = [
 			data-reveal
 		>
 			{
-				facts.map((fact, i) => (
+				t.team.facts.map((fact, i) => (
 					<li class="flex items-center gap-8">
 						{i > 0 && <span class="hidden size-1.5 rounded-full bg-accent-500 md:block" aria-hidden="true" />}
 						{fact}

@@ -1,27 +1,36 @@
 ---
+import { getRelativeLocaleUrl } from 'astro:i18n';
 import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource/jetbrains-mono/500.css';
+import { DEFAULT_LOCALE, LOCALES, LOCALE_META, getTranslations, resolveLocale, type Locale } from '../i18n';
 import '../styles/global.css';
 
 interface Props {
+	locale?: Locale;
 	title?: string;
 	description?: string;
 }
 
-const {
-	title = 'Ozen — Soluciones digitales a medida',
-	description = 'Diseñamos y desarrollamos software, sitios web, apps y automatizaciones con IA.',
-} = Astro.props;
+const locale = Astro.props.locale ?? resolveLocale(Astro.currentLocale);
+const t = getTranslations(locale);
+
+const { title = t.meta.title, description = t.meta.description } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={LOCALE_META[locale].htmlLang}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content={description} />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
+		{
+			LOCALES.map((loc) => (
+				<link rel="alternate" hreflang={LOCALE_META[loc].htmlLang} href={getRelativeLocaleUrl(loc, '')} />
+			))
+		}
+		<link rel="alternate" hreflang="x-default" href={getRelativeLocaleUrl(DEFAULT_LOCALE, '')} />
 		<meta name="theme-color" content="#005a9c" />
 		<title>{title}</title>
 		<script is:inline>document.documentElement.classList.add('js');</script>

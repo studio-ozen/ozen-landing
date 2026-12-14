@@ -1,7 +1,15 @@
+import { DEFAULT_LOCALE, getTranslations, type Locale } from '../i18n';
+
 // Contact links used across the site.
 export const WHATSAPP_NUMBER = '+54 9 2346 50-7674';
-const WHATSAPP_MESSAGE = 'Hola, me gustaría consultarles acerca de un problema que estoy teniendo';
-export const WHATSAPP_URL = `https://wa.me/5492346507674?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
+const WHATSAPP_PHONE = '5492346507674';
+
+export function getWhatsAppUrl(locale: Locale = DEFAULT_LOCALE): string {
+	const message = getTranslations(locale).whatsappMessage;
+	return `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(message)}`;
+}
+
+export const WHATSAPP_URL = getWhatsAppUrl(DEFAULT_LOCALE);
 
 export const EMAIL = 'ozen.devs@gmail.com';
 export const INSTAGRAM_HANDLE = '@ozen.devs';

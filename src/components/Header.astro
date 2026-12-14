@@ -1,13 +1,22 @@
 ---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { LOCALES, LOCALE_META, getTranslations, resolveLocale, type Locale } from '../i18n';
 import Logo from './Logo.astro';
 import Button from './ui/Button.astro';
 
+interface Props {
+	locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? resolveLocale(Astro.currentLocale);
+const t = getTranslations(locale);
+
 const links = [
-	{ label: 'Inicio', href: '#inicio' },
-	{ label: 'Servicios', href: '#servicios' },
-	{ label: 'Proyectos', href: '#proyectos' },
-	{ label: 'Proceso', href: '#proceso' },
-	{ label: 'Equipo', href: '#equipo' },
+	{ label: t.nav.home, href: '#inicio' },
+	{ label: t.nav.services, href: '#servicios' },
+	{ label: t.nav.projects, href: '#proyectos' },
+	{ label: t.nav.process, href: '#proceso' },
+	{ label: t.nav.team, href: '#equipo' },
 ];
 
 // Shared by the bar and the mobile menu so both always look the same:
@@ -26,11 +35,11 @@ const linkClass =
 			surfaceClass,
 		]}
 	>
-		<a href="#inicio" class="-my-1 flex items-center py-1" aria-label="Ozen, ir al inicio">
+		<a href="#inicio" class="-my-1 flex items-center py-1" aria-label={t.nav.logoAriaLabel}>
 			<Logo class="h-9 w-auto text-white" />
 		</a>
 
-		<nav aria-label="Principal" class="hidden lg:block">
+		<nav aria-label={t.nav.ariaLabel} class="hidden lg:block">
 			<ul class="flex items-center gap-1">
 				{
 					links.map((link, i) => (
@@ -51,16 +60,44 @@ const linkClass =
 		</nav>
 
 		<div class="flex items-center gap-2">
+			<div
+				class="hidden items-center gap-0.5 rounded-full border border-glass-border bg-white/8 p-1 sm:flex"
+				role="group"
+				aria-label={t.nav.languageSwitcherLabel}
+			>
+				{
+					LOCALES.map((loc) => {
+						const active = loc === locale;
+						return (
+							<a
+								href={getRelativeLocaleUrl(loc, '')}
+								hreflang={LOCALE_META[loc].htmlLang}
+								aria-current={active ? 'page' : undefined}
+								aria-label={LOCALE_META[loc].name}
+								class:list={[
+									'rounded-full px-2.5 py-1.5 text-xs leading-none font-bold transition-colors duration-200',
+									active ? 'bg-white text-brand-600 shadow-sm' : 'text-white/85 hover:bg-white/10 hover:text-white',
+								]}
+							>
+								{LOCALE_META[loc].short}
+							</a>
+						);
+					})
+				}
+			</div>
+
 			<div class="hidden min-[360px]:block">
-				<Button href="#contacto">Hablemos</Button>
+				<Button href="#contacto">{t.nav.cta}</Button>
 			</div>
 			<button
 				type="button"
 				class="grid size-10 place-items-center rounded-full text-white transition-colors hover:bg-white/10 lg:hidden"
-				aria-label="Abrir menú"
+				aria-label={t.nav.openMenu}
 				aria-expanded="false"
 				aria-controls="mobile-menu"
 				data-menu-toggle
+				data-label-open={t.nav.openMenu}
+				data-label-close={t.nav.closeMenu}
 			>
 				<svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
 					<path d="M4 7h16M4 12h16M4 17h16" data-icon-open></path>
@@ -84,8 +121,34 @@ const linkClass =
 						</li>
 					))
 				}
+				<li class="pt-2 sm:hidden">
+					<div
+						class="flex items-center gap-1 rounded-full border border-glass-border bg-white/8 p-1"
+						role="group"
+						aria-label={t.nav.languageSwitcherLabel}
+					>
+						{
+							LOCALES.map((loc) => {
+								const active = loc === locale;
+								return (
+									<a
+										href={getRelativeLocaleUrl(loc, '')}
+										hreflang={LOCALE_META[loc].htmlLang}
+										aria-current={active ? 'page' : undefined}
+										class:list={[
+											'flex-1 rounded-full py-2 text-center text-xs leading-none font-bold transition-colors duration-200',
+											active ? 'bg-white text-brand-600 shadow-sm' : 'text-white/85 hover:bg-white/10 hover:text-white',
+										]}
+									>
+										{LOCALE_META[loc].name}
+									</a>
+								);
+							})
+						}
+					</div>
+				</li>
 				<li class="pt-2 min-[360px]:hidden">
-					<Button href="#contacto" class="w-full">Hablemos</Button>
+					<Button href="#contacto" class="w-full">{t.nav.cta}</Button>
 				</li>
 			</ul>
 		</div>
@@ -100,7 +163,10 @@ const linkClass =
 	function setOpen(open: boolean) {
 		if (!toggle || !menu) return;
 		toggle.setAttribute('aria-expanded', String(open));
-		toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+		toggle.setAttribute(
+			'aria-label',
+			open ? (toggle.dataset.labelClose ?? 'Close menu') : (toggle.dataset.labelOpen ?? 'Open menu'),
+		);
 		menu.classList.toggle('hidden', !open);
 		header?.toggleAttribute('data-menu-open', open);
 		toggle.querySelector('[data-icon-open]')?.classList.toggle('hidden', open);

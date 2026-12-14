@@ -1,19 +1,28 @@
 ---
-import { EMAIL, INSTAGRAM_HANDLE, INSTAGRAM_URL, LOCATION, WHATSAPP_NUMBER, WHATSAPP_URL } from '../data/site';
+import { EMAIL, INSTAGRAM_HANDLE, INSTAGRAM_URL, LOCATION, WHATSAPP_NUMBER, getWhatsAppUrl } from '../data/site';
+import { getTranslations, resolveLocale, type Locale } from '../i18n';
 import Logo from './Logo.astro';
 import Orbs, { type Orb } from './ui/Orbs.astro';
 
+interface Props {
+	locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? resolveLocale(Astro.currentLocale);
+const t = getTranslations(locale);
+const whatsappUrl = getWhatsAppUrl(locale);
+
 const navLinks = [
-	{ label: 'Inicio', href: '#inicio' },
-	{ label: 'Servicios', href: '#servicios' },
-	{ label: 'Proyectos', href: '#proyectos' },
-	{ label: 'Proceso', href: '#proceso' },
-	{ label: 'Equipo', href: '#equipo' },
+	{ label: t.nav.home, href: '#inicio' },
+	{ label: t.nav.services, href: '#servicios' },
+	{ label: t.nav.projects, href: '#proyectos' },
+	{ label: t.nav.process, href: '#proceso' },
+	{ label: t.nav.team, href: '#equipo' },
 ];
 
 const contactLinks: { label: string; href?: string; external?: boolean }[] = [
 	{ label: EMAIL, href: `mailto:${EMAIL}` },
-	{ label: `WhatsApp · ${WHATSAPP_NUMBER}`, href: WHATSAPP_URL, external: true },
+	{ label: `WhatsApp · ${WHATSAPP_NUMBER}`, href: whatsappUrl, external: true },
 	{ label: `Instagram · ${INSTAGRAM_HANDLE}`, href: INSTAGRAM_URL, external: true },
 	{ label: LOCATION },
 ];
@@ -36,17 +45,15 @@ const linkClass = 'text-[15px] leading-none font-semibold text-white transition-
 	<div class="mx-auto flex max-w-[1180px] flex-col gap-12">
 		<div class="flex flex-col gap-12 md:flex-row md:justify-between">
 			<div class="flex max-w-[360px] flex-col gap-4">
-				<a href="#inicio" class="w-fit" aria-label="Ozen, volver al inicio">
+				<a href="#inicio" class="w-fit" aria-label={t.nav.footerLogoAriaLabel}>
 					<Logo class="h-[43px] w-auto text-white" />
 				</a>
-				<p class="text-sm leading-[1.6] text-brand-100">
-					Estudio de desarrollo de soluciones digitales a medida. Software, web, apps y automatizaciones con IA.
-				</p>
+				<p class="text-sm leading-[1.6] text-brand-100">{t.footer.tagline}</p>
 			</div>
 
 			<div class="flex flex-wrap gap-x-16 gap-y-10">
 				<nav aria-labelledby="footer-nav-title" class="flex flex-col gap-3">
-					<h2 id="footer-nav-title" class={headingClass}>Navegación</h2>
+					<h2 id="footer-nav-title" class={headingClass}>{t.footer.navigationTitle}</h2>
 					<ul class="flex flex-col gap-3">
 						{
 							navLinks.map((link) => (
@@ -61,7 +68,7 @@ const linkClass = 'text-[15px] leading-none font-semibold text-white transition-
 				</nav>
 
 				<div class="flex flex-col gap-3">
-					<h2 class={headingClass}>Contacto</h2>
+					<h2 class={headingClass}>{t.footer.contactTitle}</h2>
 					<ul class="flex flex-col gap-3">
 						{
 							contactLinks.map((item) => (
@@ -88,6 +95,6 @@ const linkClass = 'text-[15px] leading-none font-semibold text-white transition-
 
 		<hr class="border-white/14" />
 
-		<p class="text-sm leading-[1.6] text-brand-100">© {year} Ozen. Todos los derechos reservados.</p>
+		<p class="text-sm leading-[1.6] text-brand-100">{t.footer.rights(year)}</p>
 	</div>
 </footer>

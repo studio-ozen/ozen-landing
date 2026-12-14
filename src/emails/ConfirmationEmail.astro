@@ -1,6 +1,7 @@
 ---
 /** Email sent to the visitor to confirm their message arrived. */
 import { EMAIL, INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../data/site';
+import { DEFAULT_LOCALE, LOCALE_META, getTranslations, type Locale } from '../i18n';
 import EmailLayout from './EmailLayout.astro';
 import { c, font, s } from './theme';
 
@@ -8,39 +9,36 @@ interface Props {
 	name: string;
 	type: string;
 	message: string;
+	locale?: Locale;
 }
 
-const { name, type, message } = Astro.props;
+const { name, type, message, locale = DEFAULT_LOCALE } = Astro.props;
 const firstName = name.split(/\s+/)[0];
-
-const nextSteps = [
-	{ title: 'Leemos tu mensaje', text: 'Lo revisamos entre los tres para entender bien qué necesitás.' },
-	{ title: 'Te escribimos', text: 'Te respondemos por email para coordinar una charla.' },
-	{ title: 'Charlamos tu idea', text: 'Vemos juntos qué conviene construir y cómo arrancar.' },
-];
+const t = getTranslations(locale).confirmationEmail;
 ---
 
 <EmailLayout
-	title="Recibimos tu mensaje"
-	subtitle="Estudio de desarrollo · Chivilcoy"
-	preview={`¡Gracias, ${firstName}! Recibimos tu mensaje y te respondemos a la brevedad.`}
+	lang={LOCALE_META[locale].htmlLang}
+	title={t.title}
+	subtitle={t.subtitle}
+	preview={t.preview(firstName)}
 >
 	<tr>
 		<td style="padding:32px 32px 0;">
-			<span style={s.tag}>Mensaje recibido</span>
-			<h1 style={s.h1}>¡Gracias, {firstName}!</h1>
+			<span style={s.tag}>{t.tag}</span>
+			<h1 style={s.h1}>{t.greeting(firstName)}</h1>
 			<p style={`${s.p}margin-top:12px;`}>
-				Recibimos tu mensaje sobre <strong style={`color:${c.brand900};`}>{type}</strong> y te vamos a responder a la brevedad.
+				{t.receivedPrefix} <strong style={`color:${c.brand900};`}>{type}</strong> {t.receivedSuffix}
 			</p>
 		</td>
 	</tr>
 
 	<tr>
 		<td style="padding:28px 32px 0;">
-			<p style={s.label}>Qué sigue</p>
+			<p style={s.label}>{t.nextStepsLabel}</p>
 			<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:8px;">
 				{
-					nextSteps.map((step, i) => (
+					t.nextSteps.map((step, i) => (
 						<tr>
 							<td width="40" valign="top" style="padding:8px 0;">
 								<span
@@ -66,16 +64,16 @@ const nextSteps = [
 
 	<tr>
 		<td style="padding:24px 32px 32px;">
-			<p style={s.label}>Tu mensaje</p>
+			<p style={s.label}>{t.yourMessageLabel}</p>
 			<div style={s.quote}>{message}</div>
 			<p style={`${s.p}margin-top:20px;font-size:14px;line-height:22px;`}>
-				¿Te olvidaste de algo? Respondé este email y lo sumamos a la conversación.
+				{t.forgotSomething}
 			</p>
 		</td>
 	</tr>
 
 	<p slot="footer" style={`margin:0;font-family:${font};font-size:13px;line-height:20px;color:${c.muted};`}>
 		Ozen · <a href={`mailto:${EMAIL}`} style={s.link}>{EMAIL}</a> · <a href={INSTAGRAM_URL} style={s.link}>Instagram {INSTAGRAM_HANDLE}</a><br />
-		Recibiste este email porque completaste el formulario de contacto de nuestro sitio.
+		{t.footerReason}
 	</p>
 </EmailLayout>

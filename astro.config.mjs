@@ -14,6 +14,14 @@ export default defineConfig({
 	// The site stays static; only routes with `export const prerender = false` (the contact API) run on Vercel.
 	adapter: vercel(),
 
+	i18n: {
+		defaultLocale: 'es',
+		locales: ['es', 'en', 'pt'],
+		routing: {
+			prefixDefaultLocale: false,
+		},
+	},
+
 	env: {
 		schema: {
 			RESEND_API_KEY: envField.string({ context: 'server', access: 'secret' }),

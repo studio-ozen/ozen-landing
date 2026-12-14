@@ -1,10 +1,16 @@
 ---
+import { getTranslations, resolveLocale, type Locale } from '../i18n';
 import Logo from './Logo.astro';
 import Button from './ui/Button.astro';
 import GlassChip from './ui/GlassChip.astro';
 import Orbs, { type Orb } from './ui/Orbs.astro';
 
-const services = ['Software a medida', 'Sitios web', 'Apps', 'Automatizaciones con IA'];
+interface Props {
+	locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? resolveLocale(Astro.currentLocale);
+const t = getTranslations(locale);
 
 // Positions from the Figma frame (1440px wide), relative to the top of the page.
 const orbs: Orb[] = [
@@ -23,7 +29,7 @@ const orbs: Orb[] = [
 	<Orbs orbs={orbs} />
 
 	<div class="mx-auto flex w-full max-w-[1180px] flex-col items-center gap-6 text-center short:gap-5">
-		<GlassChip dot data-hero-item>Estudio de desarrollo · Chivilcoy</GlassChip>
+		<GlassChip dot data-hero-item>{t.hero.badge}</GlassChip>
 
 		<Logo class="h-auto w-[200px] text-white sm:w-[280px] short:w-[200px]" data-hero-item />
 
@@ -31,22 +37,21 @@ const orbs: Orb[] = [
 			class="max-w-[880px] text-[36px] leading-[1.05] font-extrabold tracking-[-0.035em] text-balance sm:text-5xl lg:text-[56px] lg:text-wrap"
 			data-hero-item
 		>
-			Soluciones digitales a medida que potencian tu negocio
+			{t.hero.title}
 		</h1>
 
 		<p class="max-w-[680px] text-base leading-[1.5] font-medium text-brand-100 sm:text-lg" data-hero-item>
-			Diseñamos y desarrollamos software, sitios web, apps y automatizaciones con IA. Rápido, simple y
-			sin vueltas: nos enfocamos en lo que tu negocio necesita para crecer.
+			{t.hero.description}
 		</p>
 
 		<div class="flex flex-wrap justify-center gap-3 pt-2" data-hero-item>
-			<Button href="#contacto">Pedí tu presupuesto</Button>
-			<Button href="#proyectos" variant="secondary">Ver proyectos</Button>
+			<Button href="#contacto">{t.hero.primaryCta}</Button>
+			<Button href="#proyectos" variant="secondary">{t.hero.secondaryCta}</Button>
 		</div>
 
-		<ul class="flex flex-wrap justify-center gap-2 pt-8" aria-label="Servicios" data-hero-item>
+		<ul class="flex flex-wrap justify-center gap-2 pt-8" aria-label={t.hero.servicesAriaLabel} data-hero-item>
 			{
-				services.map((service) => (
+				t.hero.services.map((service) => (
 					<li>
 						<GlassChip>{service}</GlassChip>
 					</li>

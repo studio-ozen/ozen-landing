@@ -1,50 +1,58 @@
 ---
-import { WHATSAPP_URL } from '../data/site';
+import { getWhatsAppUrl } from '../data/site';
+import { getTranslations, resolveLocale, type Locale } from '../i18n';
 import Button from './ui/Button.astro';
 import Icon, { type IconName } from './ui/Icon.astro';
 import Orbs, { type Orb } from './ui/Orbs.astro';
 import SectionHeading from './ui/SectionHeading.astro';
 
+interface Props {
+	locale?: Locale;
+}
+
+const locale = Astro.props.locale ?? resolveLocale(Astro.currentLocale);
+const t = getTranslations(locale);
+const whatsappUrl = getWhatsAppUrl(locale);
+
 type Tone = 'blue' | 'orange' | 'mint';
 
 const services: { title: string; description: string; icon: IconName; tone: Tone; tag?: string }[] = [
 	{
-		title: 'Páginas web',
-		description: 'Sitios institucionales, landing pages y tiendas online rápidas, modernas y fáciles de administrar.',
+		title: t.services.items.web.title,
+		description: t.services.items.web.description,
 		icon: 'web',
 		tone: 'blue',
 	},
 	{
-		title: 'Automatizaciones con IA',
-		description:
-			'Conectamos tus herramientas y sumamos inteligencia artificial para sacarte de encima las tareas repetitivas.',
+		title: t.services.items.ai.title,
+		description: t.services.items.ai.description,
 		icon: 'sparkles',
 		tone: 'orange',
 	},
 	{
-		title: 'Chatbots de WhatsApp',
-		description: 'Atención las 24 h: respuestas automáticas, turnos, pedidos y consultas directo desde WhatsApp.',
+		title: t.services.items.whatsapp.title,
+		description: t.services.items.whatsapp.description,
 		icon: 'whatsapp',
 		tone: 'mint',
 	},
 	{
-		title: 'Aplicaciones móviles',
-		description: 'Apps para Android e iOS pensadas para tus clientes o para organizar el trabajo de tu equipo.',
+		title: t.services.items.mobile.title,
+		description: t.services.items.mobile.description,
 		icon: 'mobile',
 		tone: 'blue',
 	},
 	{
-		title: 'Software a medida',
-		description: 'Sistemas de gestión, paneles y herramientas internas que se adaptan a cómo trabaja tu negocio.',
+		title: t.services.items.customSoftware.title,
+		description: t.services.items.customSoftware.description,
 		icon: 'code',
 		tone: 'orange',
 	},
 	{
-		title: 'Videojuegos',
-		description: '¿Tenés una idea de juego? Contanos y vemos juntos cómo llevarla adelante.',
+		title: t.services.items.games.title,
+		description: t.services.items.games.description,
 		icon: 'gamepad',
 		tone: 'mint',
-		tag: 'Se puede charlar',
+		tag: t.services.items.games.tag,
 	},
 ];
 
@@ -72,9 +80,9 @@ const glows: Orb[] = [
 	<div class="mx-auto flex max-w-[1180px] flex-col gap-12">
 		<SectionHeading
 			id="servicios-title"
-			eyebrow="Servicios"
-			title="Todo lo que podemos construir para vos"
-			description="Desde tu primera página web hasta sistemas que trabajan solos. Elegí por dónde empezar o combiná lo que necesites."
+			eyebrow={t.services.eyebrow}
+			title={t.services.title}
+			description={t.services.description}
 		/>
 
 		<ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-reveal-group>
@@ -121,17 +129,16 @@ const glows: Orb[] = [
 		>
 			<div class="flex flex-col gap-2">
 				<h3 class="text-2xl leading-[1.2] font-bold tracking-[-0.02em] text-white sm:text-[30px]">
-					¿No sabés bien qué necesitás?
+					{t.services.banner.title}
 				</h3>
 				<p class="max-w-[560px] text-base leading-[1.7] text-brand-100">
-					Ante la duda, contanos tu problema y le encontramos la solución juntos. Muchas veces la mejor idea sale de
-					una buena charla.
+					{t.services.banner.description}
 				</p>
 			</div>
 			<div class="flex flex-wrap gap-3">
-				<Button href="#contacto">Contanos tu problema</Button>
-				<Button href={WHATSAPP_URL} variant="secondary" target="_blank" rel="noopener noreferrer">
-					Escribinos por WhatsApp
+				<Button href="#contacto">{t.services.banner.primaryCta}</Button>
+				<Button href={whatsappUrl} variant="secondary" target="_blank" rel="noopener noreferrer">
+					{t.services.banner.whatsappCta}
 				</Button>
 			</div>
 		</div>
